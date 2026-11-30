@@ -1,0 +1,251 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Usuario {
+  id               Int      @id @default(autoincrement())
+  correo           String   @unique
+  claveHash        String   @map("clave_hash")
+  nombres          String
+  apellidos        String
+  carrera          String
+  ciclo            String
+  telefono         String   @default("")
+  rol              String   @default("usuario") // "usuario" | "administrador"
+  bloqueado        Boolean  @default(false)
+  motivoModeracion String?  @map("motivo_moderacion")
+  creadoEn         DateTime @default(now()) @map("creado_en")
+  actualizadoEn    DateTime @updatedAt @map("actualizado_en")
+
+  // Relaciones
+  avisos                 Aviso[]
+  favoritos              Favorito[]
+  ofertasComprador       Oferta[]              @relation("OfertasCompradas")
+  ofertasVendedor        Oferta[]              @relation("OfertasVendidas")
+  ofertasTurno           Oferta[]              @relation("OfertasTurno")
+  movimientosOferta      MovimientoOferta[]
+  acuerdosComprador      Acuerdo[]             @relation("AcuerdosComprados")
+  acuerdosVendedor       Acuerdo[]             @relation("AcuerdosVendidos")
+  acuerdosPropuestos     Acuerdo[]             @relation("AcuerdosPropuestos")
+  aprobacionesHorario    AprobacionHorario[]
+  confirmacionesEntrega  ConfirmacionEntrega[]
+  calificacionesEmitidas Calificacion[]        @relation("CalificacionesEmitidas")
+  calificacionesRecibidas Calificacion[]       @relation("CalificacionesRecibidas")
+  reportesCreados        Reporte[]             @relation("ReportesCreados")
+  reportesResueltos      Reporte[]             @relation("ReportesResueltos")
+  reportesObjetivo       Reporte[]             @relation("ReportesUsuarioObjetivo")
+
+  @@map("usuario")
+}
+
+model Categoria {
+  id     Int     @id @default(autoincrement())
+  nombre String  @unique
+  avisos Aviso[]
+
+  @@map("categoria")
+}
+
+model Condicion {
+  id     Int     @id @default(autoincrement())
+  nombre String  @unique
+  avisos Aviso[]
+
+  @@map("condicion")
+}
+
+model PuntoEncuentro {
+  id       Int       @id @default(autoincrement())
+  nombre   String    @unique
+  acuerdos Acuerdo[]
+
+  @@map("punto_encuentro")
+}
+
+model Aviso {
+  id               Int      @id @default(autoincrement())
+  usuarioId        Int      @map("usuario_id")
+  titulo           String
+  descripcion      String   @default("")
+  categoriaId      Int      @map("categoria_id")
+  curso            String
+  condicionId      Int      @map("condicion_id")
+  precio           Decimal  @db.Decimal(10, 2)
+  minimo           Decimal  @db.Decimal(10, 2)
+  aceptaOfertas    Boolean  @default(true) @map("acepta_ofertas")
+  estado           String   @default("Borrador") // Borrador, Publicado, Pausado, Reservado, Vendido, Retirado, Eliminado
+  motivoModeracion String?  @map("motivo_moderacion")
+  publicadoEn      DateTime? @map("publicado_en")
+  creadoEn         DateTime @default(now()) @map("creado_en")
+  actualizadoEn    DateTime @updatedAt @map("actualizado_en")
+
+  // Relaciones
+  usuario   Usuario    @relation(fields: [usuarioId], references: [id])
+  categoria Categoria  @relation(fields: [categoriaId], references: [id])
+  condicion Condicion  @relation(fields: [condicionId], references: [id])
+  fotos     Fotografia[]
+  favoritos Favorito[]
+  ofertas   Oferta[]
+  acuerdos  Acuerdo[]
+  reportes  Reporte[]
+
+  @@map("aviso")
+}
+
+model Fotografia {
+  id       Int      @id @default(autoincrement())
+  avisoId  Int      @map("aviso_id")
+  url      String
+  orden    Int      @default(0)
+  creadoEn DateTime @default(now()) @map("creado_en")
+
+  aviso Aviso @relation(fields: [avisoId], references: [id], onDelete: Cascade)
+
+  @@map("fotografia")
+}
+
+model Favorito {
+  id        Int      @id @default(autoincrement())
+  usuarioId Int      @map("usuario_id")
+  avisoId   Int      @map("aviso_id")
+  creadoEn  DateTime @default(now()) @map("creado_en")
+
+  usuario Usuario @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+  aviso   Aviso   @relation(fields: [avisoId], references: [id], onDelete: Cascade)
+
+  @@unique([usuarioId, avisoId])
+  @@map("favorito")
+}
+
+model Oferta {
+  id            Int      @id @default(autoincrement())
+  avisoId       Int      @map("aviso_id")
+  compradorId   Int      @map("comprador_id")
+  vendedorId    Int      @map("vendedor_id")
+  monto         Decimal  @db.Decimal(10, 2)
+  estado        String   @default("Pendiente") // Pendiente, Aceptada, Rechazada, Retirada, Cerrada
+  turnoId       Int      @map("turno_id")
+  creadoEn      DateTime @default(now()) @map("creado_en")
+  actualizadoEn DateTime @updatedAt @map("actualizado_en")
+
+  aviso       Aviso              @relation(fields: [avisoId], references: [id])
+  comprador   Usuario            @relation("OfertasCompradas", fields: [compradorId], references: [id])
+  vendedor    Usuario            @relation("OfertasVendidas", fields: [vendedorId], references: [id])
+  turnoDe     Usuario            @relation("OfertasTurno", fields: [turnoId], references: [id])
+  movimientos MovimientoOferta[]
+  acuerdo     Acuerdo?
+
+  @@map("oferta")
+}
+
+model MovimientoOferta {
+  id       Int      @id @default(autoincrement())
+  ofertaId Int      @map("oferta_id")
+  autorId  Int      @map("autor_id")
+  texto    String
+  monto    Decimal? @db.Decimal(10, 2)
+  fecha    DateTime @default(now())
+
+  oferta Oferta  @relation(fields: [ofertaId], references: [id], onDelete: Cascade)
+  autor  Usuario @relation(fields: [autorId], references: [id])
+
+  @@map("movimiento_oferta")
+}
+
+model Acuerdo {
+  id                Int       @id @default(autoincrement())
+  ofertaId          Int       @unique @map("oferta_id")
+  avisoId           Int       @map("aviso_id")
+  compradorId       Int       @map("comprador_id")
+  vendedorId        Int       @map("vendedor_id")
+  monto             Decimal   @db.Decimal(10, 2)
+  estado            String    @default("Por coordinar") // Por coordinar, Por confirmar horario, Coordinado, Entrega parcial, Cerrado, Cancelado
+  puntoId           Int?      @map("punto_id")
+  fechaEncuentro    DateTime? @map("fecha_encuentro")
+  propuestoPorId    Int?      @map("propuesto_por_id")
+  motivoCancelacion String?   @map("motivo_cancelacion")
+  creadoEn          DateTime  @default(now()) @map("creado_en")
+  actualizadoEn     DateTime  @updatedAt @map("actualizado_en")
+
+  oferta         Oferta                @relation(fields: [ofertaId], references: [id])
+  aviso          Aviso                 @relation(fields: [avisoId], references: [id])
+  comprador      Usuario               @relation("AcuerdosComprados", fields: [compradorId], references: [id])
+  vendedor       Usuario               @relation("AcuerdosVendidos", fields: [vendedorId], references: [id])
+  puntoEncuentro PuntoEncuentro?       @relation(fields: [puntoId], references: [id])
+  propuestoPor   Usuario?              @relation("AcuerdosPropuestos", fields: [propuestoPorId], references: [id])
+  aprobaciones   AprobacionHorario[]
+  confirmaciones ConfirmacionEntrega[]
+  calificaciones Calificacion[]
+
+  @@map("acuerdo")
+}
+
+model AprobacionHorario {
+  id        Int      @id @default(autoincrement())
+  acuerdoId Int      @map("acuerdo_id")
+  usuarioId Int      @map("usuario_id")
+  fecha     DateTime @default(now())
+
+  acuerdo Acuerdo @relation(fields: [acuerdoId], references: [id], onDelete: Cascade)
+  usuario Usuario @relation(fields: [usuarioId], references: [id])
+
+  @@unique([acuerdoId, usuarioId])
+  @@map("aprobacion_horario")
+}
+
+model ConfirmacionEntrega {
+  id        Int      @id @default(autoincrement())
+  acuerdoId Int      @map("acuerdo_id")
+  usuarioId Int      @map("usuario_id")
+  fecha     DateTime @default(now())
+
+  acuerdo Acuerdo @relation(fields: [acuerdoId], references: [id], onDelete: Cascade)
+  usuario Usuario @relation(fields: [usuarioId], references: [id])
+
+  @@unique([acuerdoId, usuarioId])
+  @@map("confirmacion_entrega")
+}
+
+model Calificacion {
+  id             Int      @id @default(autoincrement())
+  acuerdoId      Int      @map("acuerdo_id")
+  autorId        Int      @map("autor_id")
+  destinatarioId Int      @map("destinatario_id")
+  puntaje        Int
+  comentario     String   @default("")
+  fecha          DateTime @default(now())
+
+  acuerdo      Acuerdo @relation(fields: [acuerdoId], references: [id])
+  autor        Usuario @relation("CalificacionesEmitidas", fields: [autorId], references: [id])
+  destinatario Usuario @relation("CalificacionesRecibidas", fields: [destinatarioId], references: [id])
+
+  @@unique([acuerdoId, autorId])
+  @@map("calificacion")
+}
+
+model Reporte {
+  id                 Int       @id @default(autoincrement())
+  autorId            Int       @map("autor_id")
+  tipo               String    // "Aviso" | "Usuario"
+  objetivoAvisoId    Int?      @map("objetivo_aviso_id")
+  objetivoUsuarioId  Int?      @map("objetivo_usuario_id")
+  motivo             String
+  detalle            String
+  estado             String    @default("Pendiente") // Pendiente, Atendido, Descartado
+  resolucion         String?
+  accion             String?
+  resueltoPorId      Int?      @map("resuelto_por_id")
+  resueltoEn         DateTime? @map("resuelto_en")
+  creadoEn           DateTime  @default(now()) @map("creado_en")
+
+  autor          Usuario  @relation("ReportesCreados", fields: [autorId], references: [id])
+  resueltoPor    Usuario? @relation("ReportesResueltos", fields: [resueltoPorId], references: [id])
+  avisoObjetivo  Aviso?   @relation(fields: [objetivoAvisoId], references: [id])
+  usuarioObjetivo Usuario? @relation("ReportesUsuarioObjetivo", fields: [objetivoUsuarioId], references: [id])
+
+  @@map("reporte")
+}
