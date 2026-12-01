@@ -1,4 +1,17 @@
 import { Router } from 'express'
+<<<<<<< HEAD
+import { verificarToken } from '../middlewares/auth.js'
+import {
+  listarAcuerdos,
+  ejecutarAccionAcuerdo
+} from '../controllers/acuerdosController.js'
+
+export const acuerdosRouter = Router()
+
+acuerdosRouter.get('/', verificarToken, listarAcuerdos)
+acuerdosRouter.post('/:id/accion', verificarToken, ejecutarAccionAcuerdo)
+acuerdosRouter.patch('/:id/accion', verificarToken, ejecutarAccionAcuerdo)
+=======
 import { prisma } from '../prisma.js'
 import { verificarToken } from '../middlewares/auth.js'
 
@@ -179,3 +192,4 @@ acuerdosRouter.post('/:id/accion', verificarToken, async (req, res) => {
 
   res.status(400).json({ msg: 'Acción no válida' })
 })
+>>>>>>> 7294f5a4a642f8a7e64cc6d105e791ca33fc5541

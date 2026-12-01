@@ -10,7 +10,13 @@
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate dev",
     "db:deploy": "prisma migrate deploy",
+<<<<<<< HEAD
+    "db:seed": "node prisma/seed.js",
+    "test:hu1": "node test-hu1.js",
+    "test:hu2": "node test-hu2.js"
+=======
     "db:seed": "node prisma/seed.js"
+>>>>>>> 7294f5a4a642f8a7e64cc6d105e791ca33fc5541
   },
   "dependencies": {
     "@prisma/adapter-pg": "^7.10.1",
@@ -26,5 +32,13 @@
   "devDependencies": {
     "nodemon": "^3.1.9",
     "prisma": "^7.10.1"
+<<<<<<< HEAD
+  },
+  "allowScripts": {
+    "bcrypt@5.1.1": true,
+    "prisma@7.10.1": true,
+    "@prisma/engines@7.10.1": true
+=======
+>>>>>>> 7294f5a4a642f8a7e64cc6d105e791ca33fc5541
   }
 }

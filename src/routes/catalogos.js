@@ -1,4 +1,11 @@
 import { Router } from 'express'
+<<<<<<< HEAD
+import { listarCatalogos } from '../controllers/catalogosController.js'
+
+export const catalogosRouter = Router()
+
+catalogosRouter.get('/', listarCatalogos)
+=======
 import { prisma } from '../prisma.js'
 
 export const catalogosRouter = Router()
@@ -16,3 +23,4 @@ catalogosRouter.get('/', async (req, res) => {
     puntosEncuentro: puntosEncuentro.map(p => p.nombre)
   })
 })
+>>>>>>> 7294f5a4a642f8a7e64cc6d105e791ca33fc5541

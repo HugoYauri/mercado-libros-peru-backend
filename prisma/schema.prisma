@@ -18,10 +18,19 @@ model Usuario {
   rol              String   @default("usuario") // "usuario" | "administrador"
   bloqueado        Boolean  @default(false)
   motivoModeracion String?  @map("motivo_moderacion")
+<<<<<<< HEAD
+  puntoPreferidoId Int?     @map("punto_preferido_id") // HU1: punto de encuentro preferido
+=======
+>>>>>>> 7294f5a4a642f8a7e64cc6d105e791ca33fc5541
   creadoEn         DateTime @default(now()) @map("creado_en")
   actualizadoEn    DateTime @updatedAt @map("actualizado_en")
 
   // Relaciones
+<<<<<<< HEAD
+  puntoPreferido         PuntoEncuentro?       @relation("PuntoPreferido", fields: [puntoPreferidoId], references: [id], onDelete: SetNull)
+  tokensRecuperacion     TokenRecuperacion[]
+=======
+>>>>>>> 7294f5a4a642f8a7e64cc6d105e791ca33fc5541
   avisos                 Aviso[]
   favoritos              Favorito[]
   ofertasComprador       Oferta[]              @relation("OfertasCompradas")
@@ -42,6 +51,33 @@ model Usuario {
   @@map("usuario")
 }
 
+<<<<<<< HEAD
+// HU1: catálogo de carreras para el registro y la edición de la cuenta
+model Carrera {
+  id     Int    @id @default(autoincrement())
+  nombre String @unique
+
+  @@map("carrera")
+}
+
+// HU1: enlaces de recuperación de contraseña (un solo uso, vencen en 15 minutos).
+// Solo se guarda el hash SHA-256 del token, nunca el token en texto plano.
+model TokenRecuperacion {
+  id        Int       @id @default(autoincrement())
+  usuarioId Int       @map("usuario_id")
+  tokenHash String    @unique @map("token_hash")
+  expiraEn  DateTime  @map("expira_en")
+  usadoEn   DateTime? @map("usado_en")
+  creadoEn  DateTime  @default(now()) @map("creado_en")
+
+  usuario Usuario @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+
+  @@index([usuarioId])
+  @@map("token_recuperacion")
+}
+
+=======
+>>>>>>> 7294f5a4a642f8a7e64cc6d105e791ca33fc5541
 model Categoria {
   id     Int     @id @default(autoincrement())
   nombre String  @unique
@@ -59,9 +95,16 @@ model Condicion {
 }
 
 model PuntoEncuentro {
+<<<<<<< HEAD
+  id                Int       @id @default(autoincrement())
+  nombre            String    @unique
+  acuerdos          Acuerdo[]
+  usuariosPrefieren Usuario[] @relation("PuntoPreferido")
+=======
   id       Int       @id @default(autoincrement())
   nombre   String    @unique
   acuerdos Acuerdo[]
+>>>>>>> 7294f5a4a642f8a7e64cc6d105e791ca33fc5541
 
   @@map("punto_encuentro")
 }
