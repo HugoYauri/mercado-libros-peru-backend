@@ -55,7 +55,6 @@ async function main() {
     })
   }
 
-<<<<<<< HEAD
   // HU1: carreras disponibles en el registro y en "Mi cuenta"
   const carreras = [
     'Administración',
@@ -76,8 +75,6 @@ async function main() {
     })
   }
 
-=======
->>>>>>> 7294f5a4a642f8a7e64cc6d105e791ca33fc5541
   // 2. Usuarios Demo
   const usuariosSeed = [
     {
@@ -88,12 +85,8 @@ async function main() {
       carrera: 'Administración',
       ciclo: '4',
       telefono: '987654321',
-<<<<<<< HEAD
       rol: 'usuario',
       puntoPreferido: 'Biblioteca, ingreso principal'
-=======
-      rol: 'usuario'
->>>>>>> 7294f5a4a642f8a7e64cc6d105e791ca33fc5541
     },
     {
       correo: 'diego.salazar@aloe.ulima.edu.pe',
@@ -127,7 +120,6 @@ async function main() {
     }
   ]
 
-<<<<<<< HEAD
   const puntosDb = Object.fromEntries(
     (await prisma.puntoEncuentro.findMany()).map((p) => [p.nombre, p.id])
   )
@@ -136,11 +128,6 @@ async function main() {
   for (const u of usuariosSeed) {
     const claveHash = await bcrypt.hash(u.clave, 10)
     const puntoPreferidoId = u.puntoPreferido ? puntosDb[u.puntoPreferido] : null
-=======
-  const usuariosCreados = {}
-  for (const u of usuariosSeed) {
-    const claveHash = await bcrypt.hash(u.clave, 10)
->>>>>>> 7294f5a4a642f8a7e64cc6d105e791ca33fc5541
     const usuario = await prisma.usuario.upsert({
       where: { correo: u.correo },
       update: {
@@ -149,12 +136,8 @@ async function main() {
         carrera: u.carrera,
         ciclo: u.ciclo,
         telefono: u.telefono,
-<<<<<<< HEAD
         rol: u.rol,
         puntoPreferidoId
-=======
-        rol: u.rol
->>>>>>> 7294f5a4a642f8a7e64cc6d105e791ca33fc5541
       },
       create: {
         correo: u.correo,
@@ -164,19 +147,14 @@ async function main() {
         carrera: u.carrera,
         ciclo: u.ciclo,
         telefono: u.telefono,
-<<<<<<< HEAD
         rol: u.rol,
         puntoPreferidoId
-=======
-        rol: u.rol
->>>>>>> 7294f5a4a642f8a7e64cc6d105e791ca33fc5541
       }
     })
     usuariosCreados[u.correo] = usuario
   }
 
   // 3. Avisos iniciales
-<<<<<<< HEAD
   const categoriasDb = Object.fromEntries(
     (await prisma.categoria.findMany()).map(categoria => [categoria.nombre, categoria])
   )
@@ -597,54 +575,6 @@ async function main() {
       }
     })
   }
-=======
-  const catLibros = await prisma.categoria.findUnique({ where: { nombre: 'Libros de texto' } })
-  const catCalc = await prisma.categoria.findUnique({ where: { nombre: 'Calculadoras' } })
-  const condBuen = await prisma.condicion.findUnique({ where: { nombre: 'Buen estado' } })
-  const condNuevo = await prisma.condicion.findUnique({ where: { nombre: 'Como nuevo' } })
-
-  const avisoRosa = await prisma.aviso.create({
-    data: {
-      usuarioId: usuariosCreados['rosa.quispe@aloe.ulima.edu.pe'].id,
-      titulo: 'Cálculo de una variable — Stewart, 8.ª ed.',
-      descripcion: 'Usado un ciclo en Cálculo I. Tapa firme, sin hojas sueltas y algunas anotaciones a lápiz.',
-      categoriaId: catLibros.id,
-      curso: 'Cálculo I',
-      condicionId: condBuen.id,
-      precio: 95.0,
-      minimo: 70.0,
-      aceptaOfertas: true,
-      estado: 'Publicado',
-      publicadoEn: new Date(),
-      fotos: {
-        create: [
-          { url: 'https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?w=600', orden: 0 }
-        ]
-      }
-    }
-  })
-
-  const avisoDiego = await prisma.aviso.create({
-    data: {
-      usuarioId: usuariosCreados['diego.salazar@aloe.ulima.edu.pe'].id,
-      titulo: 'Calculadora científica ClassWiz fx-991',
-      descripcion: 'Pantalla sin rayones. Incluye tapa y manual en perfecto funcionamiento.',
-      categoriaId: catCalc.id,
-      curso: 'Física II',
-      condicionId: condNuevo.id,
-      precio: 120.0,
-      minimo: 95.0,
-      aceptaOfertas: true,
-      estado: 'Publicado',
-      publicadoEn: new Date(),
-      fotos: {
-        create: [
-          { url: 'https://images.unsplash.com/photo-1587145820266-a5951ee6f620?w=600', orden: 0 }
-        ]
-      }
-    }
-  })
->>>>>>> 7294f5a4a642f8a7e64cc6d105e791ca33fc5541
 
   console.log('Seed completado con éxito.')
 }
