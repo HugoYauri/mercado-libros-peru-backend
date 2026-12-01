@@ -1,4 +1,33 @@
 import { Router } from 'express'
+<<<<<<< HEAD
+import { verificarToken } from '../middlewares/auth.js'
+import {
+  registrar,
+  ingresar,
+  obtenerPerfil,
+  actualizarPerfil,
+  cambiarClave,
+  solicitarRecuperacion,
+  validarRecuperacion,
+  restablecerClave
+} from '../controllers/authController.js'
+
+// HU1 — Rutas de cuenta y acceso (/api/auth).
+// La ruta solo conecta el verbo HTTP + URL con su controlador.
+export const authRouter = Router()
+
+// Públicas
+authRouter.post('/registro', registrar)
+authRouter.post('/ingresar', ingresar)
+authRouter.post('/recuperaciones', solicitarRecuperacion)
+authRouter.get('/recuperaciones/:token', validarRecuperacion)
+authRouter.put('/recuperaciones/:token', restablecerClave)
+
+// Privadas (requieren "Authorization: Bearer <token>")
+authRouter.get('/perfil', verificarToken, obtenerPerfil)
+authRouter.put('/perfil', verificarToken, actualizarPerfil)
+authRouter.put('/clave', verificarToken, cambiarClave)
+=======
 import bcrypt from 'bcrypt'
 import jwt from 'jsonwebtoken'
 import { prisma } from '../prisma.js'
@@ -136,3 +165,4 @@ authRouter.put('/clave', verificarToken, async (req, res) => {
 
   res.json({ msg: 'Contraseña actualizada correctamente' })
 })
+>>>>>>> 7294f5a4a642f8a7e64cc6d105e791ca33fc5541

@@ -1,4 +1,17 @@
 import { Router } from 'express'
+<<<<<<< HEAD
+import { verificarToken } from '../middlewares/auth.js'
+import { listar, mis, detalle, crear, estado, editar, duplicar } from '../controllers/avisosController.js'
+export const avisosRouter = Router()
+avisosRouter.get('/', listar)
+avisosRouter.get('/mis', verificarToken, mis)
+avisosRouter.get('/:id', detalle)
+avisosRouter.post('/', verificarToken, crear)
+avisosRouter.patch('/:id/estado', verificarToken, estado)
+avisosRouter.put('/:id', verificarToken, editar)
+
+avisosRouter.post('/:id/duplicar', verificarToken, duplicar)
+=======
 import { prisma } from '../prisma.js'
 import { verificarToken } from '../middlewares/auth.js'
 
@@ -235,3 +248,4 @@ avisosRouter.patch('/:id/estado', verificarToken, async (req, res) => {
 
   res.json({ msg: '', aviso: actualizado })
 })
+>>>>>>> 7294f5a4a642f8a7e64cc6d105e791ca33fc5541
