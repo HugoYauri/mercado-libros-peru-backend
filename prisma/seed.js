@@ -361,9 +361,35 @@ async function main() {
     }
   ]
 
+  // Portadas de los avisos de ejemplo que no tenían foto propia
+  const FOTOS_SEED = {
+    'Álgebra lineal y sus aplicaciones': 'https://images.cdn2.buscalibre.com/fit-in/360x360/b1/ad/b1ad7d01d403094e9740fb278faa529f.jpg',
+    'Programación con Java para principiantes': 'https://hablamosdelibros.es/wp-content/uploads/2023/09/MU00508401.jpg',
+    'Estadística aplicada a los negocios': 'https://images.cdn2.buscalibre.com/fit-in/360x360/71/97/7197a13fc0c6266db7f0128516c441de.jpg',
+    'Guía de ejercicios de Física I': 'https://dojiw2m9tvv09.cloudfront.net/40745/product/M_cch-fisica-i-nueva-publicacion-14717.png?184&t=1794514016',
+    'Manual de fundamentos de economía': 'https://images.cdn1.buscalibre.com/fit-in/660x660/80/35/8035a088f4d74b0b4438a0fde73848a9.jpg',
+    'Introducción a bases de datos': 'https://images.cdn1.buscalibre.com/fit-in/520x520/ca/07/ca07fff16c1a78c9eed5a7d5a42e650f.jpg',
+    'Cuaderno de problemas de Cálculo II': 'https://images.cdn2.buscalibre.com/fit-in/360x360/b6/09/b609c33ed8365e65873c978657a5881d.jpg',
+    'Libro de marketing y casos prácticos': 'https://images.cdn1.buscalibre.com/fit-in/360x360/ac/3a/ac3ae24993603e99caa9f74df46183c0.jpg',
+    'Reglas y escuadras para dibujo técnico': 'https://www.jerrysartarama.com/media/catalog/product/cache/5fa63e2320d58c2ad3bf0384e9ef5545/a/c/acurit-drafting-architect-set-ls-90512_1.jpg',
+    'Fundamentos de gestión empresarial': 'https://images.cdn3.buscalibre.com/fit-in/360x360/52/ef/52efbfef0a6f5b80b9c4904ee955620d.jpg',
+    'Guía de algoritmos y estructuras': 'https://m.media-amazon.com/images/I/81MO4pnOV+L._UF1000,1000_QL80_.jpg',
+    'Cuaderno de apuntes de Química': 'https://i.pinimg.com/originals/36/fc/73/36fc73706426104fe584b6b78decf8ea.jpg',
+    'Laptop Lenovo para clases': 'https://p1-ofp.static.pub//fes/cms/2025/11/03/u55jxyp383ba6k6ubzbd4hvwhsi7gc761205.png',
+    'Mandil de laboratorio talla M': 'https://abugattasuniformes.com/wp-content/uploads/2020/12/6444.jpg'
+  }
+
+  // Portadas que se usaron antes y deben cambiarse si siguen en la base de datos
+  const FOTOS_REEMPLAZADAS = [
+    '/imagenes/libro.svg',
+    'https://website-assets.studocu.com/img/document_thumbnails/b80085985fcfd6d2ea339ca756100413/thumb_1200_1553.png',
+    'https://thumbs.dreamstime.com/b/colecci%C3%B3n-de-herramientas-esenciales-dibujo-t%C3%A9cnico-para-medici%C3%B3n-precisi%C3%B3n-430217105.jpg'
+  ]
+
   const avisosCreados = {}
   for (const datos of avisosSeed) {
     const usuario = usuariosCreados[datos.owner]
+    const foto = datos.foto || FOTOS_SEED[datos.titulo] || '/imagenes/libro.svg'
     let aviso = await prisma.aviso.findFirst({
       where: { usuarioId: usuario.id, titulo: datos.titulo }
     })
@@ -382,9 +408,16 @@ async function main() {
           estado: datos.estado,
           publicadoEn: new Date(Date.now() - datos.dias * 86400000),
           fotos: {
-            create: [{ url: datos.foto || '/imagenes/libro.svg', orden: 0 }]
+            create: [{ url: foto, orden: 0 }]
           }
         }
+      })
+    } else {
+      // Si el aviso ya existía con la imagen genérica o una portada anterior, se pone la actual.
+      // Las fotos que un usuario haya subido no se tocan.
+      await prisma.fotografia.updateMany({
+        where: { avisoId: aviso.id, url: { in: FOTOS_REEMPLAZADAS } },
+        data: { url: foto }
       })
     }
     avisosCreados[datos.titulo] = aviso

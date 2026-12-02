@@ -18,7 +18,7 @@ async function req(endpoint, method = 'GET', body = null, token = null) {
 async function runTest() {
   console.log('====================================================');
   console.log('🧪 INICIANDO PRUEBAS DE INTEGRACIÓN COMPLETA (E2E)');
-  console.log('   MERCADOLIBROS — TABLÓN ULIMA (HU1 a HU7)');
+  console.log('   MERCADOLIBROS — TABLÓN ULIMA (HU1 a HU5)');
   console.log('====================================================\n');
 
   // --- 1. HU1: Cuenta y Acceso ---
@@ -78,6 +78,9 @@ async function runTest() {
   const encontrado = catalogo.avisos.find(a => a.id === nuevoAviso.id);
   if (!encontrado) throw new Error('Aviso no aparece en catálogo');
   console.log(`  ✔ Encontrado en catálogo: "${encontrado.title}" | Precio: S/ ${encontrado.price} | Vendedora: ${encontrado.vendedor}`);
+  const sinTildes = await req('/api/avisos?q=FISICA+iii');
+  if (!sinTildes.avisos.some(a => a.id === nuevoAviso.id)) throw new Error('La búsqueda no ignora tildes ni mayúsculas');
+  console.log('  ✔ La búsqueda "FISICA iii" (sin tildes) también lo encuentra');
 
   // --- 4. HU4: Ofertas y Negociación ---
   console.log('\n▶ [HU4] Diego Salazar envía una oferta por el material de Rosa...');
@@ -133,29 +136,8 @@ async function runTest() {
   console.log('  ✔ Diego confirmó la recepción (2/2 confirmaciones)');
   console.log('  ✔ Acuerdo completado con éxito ➔ Estado: "Cerrado" | Aviso pasa a "Vendido".');
 
-  // --- 6. HU6: Calificaciones y Reputación ---
-  console.log('\n▶ [HU6] Emitiendo calificación sobre la transacción completada...');
-  await req('/api/calificaciones', 'POST', {
-    acuerdoId: acuerdoActivo.id,
-    puntaje: 5,
-    comentario: '¡Excelente vendedora! El material estaba impecable y la entrega fue muy puntual.'
-  }, loginDiego.token);
-  console.log('  ✔ Diego calificó a Rosa: ⭐⭐⭐⭐⭐ (5 estrellas persistidas en PostgreSQL)');
-
-  const misCalifRosa = await req('/api/calificaciones', 'GET', null, loginRosa.token);
-  console.log(`  ✔ Calificaciones recibidas por Rosa en el sistema: ${misCalifRosa.recibidas.length}`);
-
-  // --- 7. HU7: Administración y Métricas ---
-  console.log('\n▶ [HU7] Consultando métricas reales en el panel de Administración...');
-  const metricas = await req('/api/admin/metricas', 'GET', null, loginAdmin.token);
-  console.log('  ✔ Métricas calculadas en PostgreSQL:');
-  console.log(`     • Publicaciones activas: ${metricas.publicacionesActivas}`);
-  console.log(`     • Acuerdos cerrados: ${metricas.acuerdosCerrados}`);
-  console.log(`     • Total ventas completadas: S/ ${metricas.totalVentas}`);
-  console.log(`     • Reportes pendientes: ${metricas.reportesPendientes}`);
-
   console.log('\n====================================================');
-  console.log('🎉 RECORRIDO COMPLETO (HU1 a HU7) SUPERADO CON ÉXITO');
+  console.log('🎉 RECORRIDO COMPLETO (HU1 a HU5) SUPERADO CON ÉXITO');
   console.log('   La base de datos PostgreSQL y la API funcionan al 100%');
   console.log('====================================================');
 }

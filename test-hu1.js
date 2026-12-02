@@ -111,13 +111,13 @@ async function main() {
   r = await req('/api/auth/recuperaciones', 'POST', { correo: 'nadie@aloe.ulima.edu.pe' })
   revisar(r.status === 200 && !r.data.tokenDemo, 'correo inexistente: respuesta genérica sin token')
   r = await req('/api/auth/recuperaciones', 'POST', { correo })
-  revisar(r.status === 200 && Boolean(r.data.tokenDemo), 'genera un token (modo demo)')
+  revisar(r.status === 200 && /^[a-f0-9]{64}$/.test(r.data.tokenDemo || ''), 'genera un token (modo demo)')
   const tokenViejo = r.data.tokenDemo
   r = await req('/api/auth/recuperaciones', 'POST', { correo })
   const tokenRec = r.data.tokenDemo
   r = await req(`/api/auth/recuperaciones/${tokenViejo}`)
   revisar(r.status === 410, 'pedir un enlace nuevo invalida el anterior (410)')
-  r = await req('/api/auth/recuperaciones/token-inexistente-demo')
+  r = await req(`/api/auth/recuperaciones/${'a'.repeat(64)}`)
   revisar(r.status === 404, 'token inexistente (404)')
   r = await req(`/api/auth/recuperaciones/${tokenRec}`)
   revisar(r.status === 200 && r.data.valido, 'token vigente es válido')
@@ -148,6 +148,16 @@ async function main() {
   revisar(r.status === 403, 'la cuenta bloqueada no puede iniciar sesión (403)')
   r = await req('/api/auth/ingresar', 'POST', { correo, clave: 'Incorrecta1' })
   revisar(r.status === 401, 'con clave incorrecta no se revela el bloqueo (401)')
+
+  console.log('▶ Límite de intentos')
+  const correoIntentos = `intentos.${Date.now()}@aloe.ulima.edu.pe`
+  for (let i = 0; i < 4; i++) {
+    await req('/api/auth/ingresar', 'POST', { correo: correoIntentos, clave: 'Mala2026x' })
+  }
+  r = await req('/api/auth/ingresar', 'POST', { correo: correoIntentos, clave: 'Mala2026x' })
+  revisar(r.status === 429, 'tras 4 intentos fallidos responde 429 por un minuto')
+  r = await req('/api/auth/ingresar', 'POST', { correo: 'demo@aloe.ulima.edu.pe', clave: 'Demo2026!' })
+  revisar(r.status === 200, 'el bloqueo es por correo: otras cuentas siguen entrando')
 
   console.log('▶ Catálogo de carreras')
   r = await req('/api/catalogos')

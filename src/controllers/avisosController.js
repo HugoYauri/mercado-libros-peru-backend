@@ -13,11 +13,8 @@ export async function listar(req, res) {
   }
 
   if (q) {
-    where.OR = [
-      { titulo: { contains: String(q), mode: 'insensitive' } },
-      { descripcion: { contains: String(q), mode: 'insensitive' } },
-      { curso: { contains: String(q), mode: 'insensitive' } }
-    ]
+    // Busca en título, descripción y curso sin importar mayúsculas ni tildes
+    where.id = { in: await repo.idsPorTexto(q) }
   }
 
   if (categoria) {
@@ -51,7 +48,8 @@ export async function listar(req, res) {
       include: {
         categoria: true,
         condicion: true,
-        fotos: { orderBy: { orden: 'asc' } },
+        // El listado solo necesita la portada; la galería completa sale de GET /api/avisos/:id
+        fotos: { orderBy: { orden: 'asc' }, take: 1 },
         usuario: {
           select: {
             id: true,
